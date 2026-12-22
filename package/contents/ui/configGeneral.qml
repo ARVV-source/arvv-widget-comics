@@ -39,7 +39,7 @@ Kirigami.FormLayout {
     FolderDialog {
         id: dialog
         title: i18n("Folder with images")
-        currentFolder: path.text ? "file://" + path.text : ""
+        currentFolder: path.text ? "file://" + path.text.split("/").map(encodeURIComponent).join("/") : ""
         onAccepted: path.text = decodeURIComponent(String(selectedFolder).replace(/^file:\/\//, ""))
     }
 }

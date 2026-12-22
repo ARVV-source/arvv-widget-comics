@@ -35,14 +35,16 @@ PlasmoidItem {
     // Images in the folder chosen in the settings. New files show up by themselves.
     readonly property string folder: Plasmoid.configuration.folder
     readonly property bool useFolder: folder !== ""
+    // FolderListModel decodes the path twice, so % # ? need to be encoded twice
+    function encodeName(name) { return encodeURIComponent(name.replace(/[%#?]/g, encodeURIComponent)); }
     FolderListModel {
         id: localFiles
-        folder: root.useFolder ? (root.folder.startsWith("file:") ? root.folder : "file://" + root.folder) : ""
+        folder: root.useFolder ? (root.folder.startsWith("file:") ? root.folder : "file://" + root.folder.split("/").map(root.encodeName).join("/")) : ""
         nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.gif", "*.JPG", "*.JPEG", "*.PNG", "*.WEBP"]
         showDirs: false
         onStatusChanged: if (status === FolderListModel.Ready) { root.localQueue = []; root.changedAt = 0; root.check(); }
     }
-    onFolderChanged: { localQueue = []; current = null; changedAt = 0; check(); }
+    onFolderChanged: { retry.stop(); localQueue = []; current = null; changedAt = 0; check(); }
     property var current: null    // { title, image, link }
     property bool loading: false
     property int failures: 0
@@ -108,7 +110,7 @@ PlasmoidItem {
     }
 
     function next() {
-        if (loading) return;
+        if (loading && !useFolder) return;
         changedAt = Date.now();
         if (useFolder) return nextLocal();
         const f = pick();
@@ -124,6 +126,7 @@ PlasmoidItem {
         x.onreadystatechange = () => {
             if (x.readyState !== XMLHttpRequest.DONE) return;
             loading = false;
+            if (useFolder) return; // a folder was chosen while this was downloading
             let l = [];
             try { if (x.status === 200) l = parse(JSON.parse(x.responseText), f.title); } catch (e) {}
             if (!l.length) return fail();
@@ -211,8 +214,14 @@ PlasmoidItem {
                 anchors.fill: parent
                 Accessible.role: Accessible.Button
                 Accessible.name: card.hasImage ? i18n("Enlarge comic") : i18n("Another comic")
+                // Pressing here already closes the enlarged comic (it loses focus): do not open it again
+                property bool closing: false
+                onPressed: closing = zoom.visible || Date.now() - zoom.closedAt < 300
                 // A single click waits a bit, in case a second one comes
-                onClicked: clickDelay.restart()
+                onClicked: {
+                    if (closing) zoom.visible = false;
+                    else clickDelay.restart();
+                }
                 onDoubleClicked: {
                     clickDelay.stop();
                     if (root.current && /^(https|file):\/\//.test(root.current.link)) Qt.openUrlExternally(root.current.link);
@@ -274,6 +283,8 @@ PlasmoidItem {
         x: screen.x + Math.round((screen.width - width) / 2)
         y: screen.y + Math.round((screen.height - height) / 2)
 
+        property double closedAt: 0
+        onVisibleChanged: if (!visible) closedAt = Date.now()
         function toggle() { visible = !visible; }
 
         mainItem: MouseArea {
