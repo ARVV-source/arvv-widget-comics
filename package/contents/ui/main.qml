@@ -17,11 +17,13 @@ PlasmoidItem {
     // ---- Settings ----
     readonly property string server: "https://lemmy.world"
     readonly property int minutes: 30
-    // weight: how often it shows up. pages: of 50 posts each.
-    // To keep only Snoopy, delete the first line.
+    // weight: how often it shows up. pages: of 50 posts each. sort: Lemmy sort order.
+    // title: if set, only posts whose title matches it.
+    // Peanuts: only the original Schulz strips, posted daily with the date as the title.
+    // Comic Strips: only the best voted of the month.
     readonly property var sources: [
-        { community: "outofcontextcomics", weight: 2, pages: 25 },
-        { community: "peanuts@discuss.online", weight: 1, pages: 7 }
+        { community: "peanuts@discuss.online", weight: 1, pages: 8, sort: "TopAll", title: /^\d{4}-\d{2}-\d{2}$/ },
+        { community: "comicstrips", weight: 1, pages: 2, sort: "TopMonth" }
     ]
     // -----------------
 
@@ -81,21 +83,22 @@ PlasmoidItem {
             if (x.readyState !== XMLHttpRequest.DONE) return;
             loading = false;
             let l = [];
-            try { if (x.status === 200) l = parse(JSON.parse(x.responseText)); } catch (e) {}
+            try { if (x.status === 200) l = parse(JSON.parse(x.responseText), f.title); } catch (e) {}
             if (!l.length) return fail();
             queues[f.community] = l;
             current = l.pop();
         };
-        x.open("GET", server + "/api/v3/post/list?sort=TopAll&limit=50&community_name="
+        x.open("GET", server + "/api/v3/post/list?sort=" + f.sort + "&limit=50&community_name="
                + encodeURIComponent(f.community) + "&page=" + page);
         x.send();
     }
 
-    // Only https images; skip adult and deleted posts. Returns the list shuffled.
-    function parse(response) {
+    // Only https images; skip adult and deleted posts, and titles that do not match. Returns the list shuffled.
+    function parse(response, title) {
         const l = [];
         for (const { post: p, community: c } of response.posts || []) {
             if (p.nsfw || c.nsfw || p.removed || p.deleted) continue;
+            if (title && !title.test(String(p.name).trim())) continue;
             if (!/^https:\/\/[^\s]+\.(jpe?g|png|webp)(\?[^\s]*)?$/i.test(p.url || "")) continue;
             l.push({ title: String(p.name), image: p.url, link: String(p.ap_id) });
         }

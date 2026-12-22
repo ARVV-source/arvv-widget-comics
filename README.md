@@ -11,8 +11,8 @@ A random comic panel every 30 minutes on the KDE Plasma 6 desktop.
 
 From public [Lemmy](https://join-lemmy.org) communities, through their API:
 
-- [Out of Context Comics](https://lemmy.world/c/outofcontextcomics)
-- [Peanuts](https://discuss.online/c/peanuts)
+- [Peanuts](https://discuss.online/c/peanuts): only the original Charles Schulz strips, which are posted daily with the date as the title
+- [Comic Strips](https://lemmy.world/c/comicstrips): only the best voted of the month
 
 This project includes no images; they belong to their authors. People post them: posts marked as adult content are skipped, but there may be innuendo.
 When each image is fetched, the server that hosts it sees your IP, the same as when you open it in a browser.
