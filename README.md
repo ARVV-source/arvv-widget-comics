@@ -1,0 +1,31 @@
+# ARVV Comics Widget
+
+A random comic panel every 30 minutes on the KDE Plasma 6 desktop.
+
+- **Click**, or the button that shows on hover: another panel. **Double click:** open the original post in the browser.
+- The card takes the shape of each image.
+- **On hover:** the post title.
+- It pauses when a maximized window covers the desktop.
+
+## Where they come from
+
+From public [Lemmy](https://join-lemmy.org) communities, through their API:
+
+- [Out of Context Comics](https://lemmy.world/c/outofcontextcomics)
+- [Peanuts](https://discuss.online/c/peanuts)
+
+This project includes no images; they belong to their authors. People post them: posts marked as adult content are skipped, but there may be innuendo.
+When each image is fetched, the server that hosts it sees your IP, the same as when you open it in a browser.
+
+To change the communities or how often it changes, edit the top of `package/contents/ui/main.qml`.
+
+## Usage
+
+    ./install.sh      # install, or update if you changed something
+    ./uninstall.sh    # remove it
+
+The interface is in English, with a Spanish translation. To add a language, copy `po/es.po` to `po/<code>.po` and translate it.
+
+To move it or resize it: right-click the desktop → Enter Edit Mode.
+
+License: GPL-3.0-or-later

@@ -1,0 +1,25 @@
+# Spanish translation of ARVV Comics Widget.
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: arvv-widget-comics\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Click: another one. Double click: see the original"
+msgstr "Clic: otra. Doble clic: ver la original"
+
+msgid "Looking for a comic..."
+msgstr "Buscando viñeta..."
+
+msgid "No connection. Click to retry"
+msgstr "Sin conexión. Clic para reintentar"
+
+msgid "Another comic"
+msgstr "Otra viñeta"
+
+msgid "Change comic"
+msgstr "Cambiar viñeta"
