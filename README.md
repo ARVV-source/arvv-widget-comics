@@ -2,7 +2,8 @@
 
 A random comic panel every 30 minutes on the KDE Plasma 6 desktop.
 
-- **Click**, or the button that shows on hover: another panel. **Double click:** open the original post in the browser.
+- **Click:** see it big, in the middle of the screen, to read the small text. Click it, click outside or press Esc to close.
+- **Button that shows on hover:** another panel. **Double click:** open the original post in the browser.
 - The card takes the shape of each image.
 - **On hover:** the post title.
 - It pauses when a maximized window covers the desktop.

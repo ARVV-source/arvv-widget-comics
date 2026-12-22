@@ -9,8 +9,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Click: another one. Double click: see the original"
-msgstr "Clic: otra. Doble clic: ver la original"
+msgid "Click: enlarge. Double click: see the original"
+msgstr "Clic: agrandar. Doble clic: ver la original"
 
 msgid "Looking for a comic..."
 msgstr "Buscando viñeta..."
@@ -23,3 +23,9 @@ msgstr "Otra viñeta"
 
 msgid "Change comic"
 msgstr "Cambiar viñeta"
+
+msgid "Enlarge comic"
+msgstr "Agrandar cómic"
+
+msgid "Close"
+msgstr "Cerrar"

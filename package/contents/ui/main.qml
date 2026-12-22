@@ -34,23 +34,35 @@ PlasmoidItem {
     property double changedAt: 0     // when it last changed
 
     property bool ready: false
-    readonly property bool isActive: ready && (KWindowSystem.showingDesktop || covering.count === 0)
+    readonly property bool isActive: ready && (KWindowSystem.showingDesktop || covering.covers === 0)
     onIsActiveChanged: check()
 
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground // the card is drawn below, sized to the image
     preferredRepresentation: fullRepresentation
     toolTipMainText: current ? current.title : ""
-    toolTipSubText: current ? i18n("Click: another one. Double click: see the original") : ""
+    toolTipSubText: current ? i18n("Click: enlarge. Double click: see the original") : ""
     toolTipTextFormat: Text.PlainText
 
     TaskManager.VirtualDesktopInfo { id: desktops }
-    TaskManager.TasksModel { // maximized and visible windows
-        id: covering
+    TaskManager.TasksModel { // visible windows on this desktop
+        id: visibleWindows
         groupMode: TaskManager.TasksModel.GroupDisabled
         filterMinimized: true
-        filterNotMaximized: true
         filterByVirtualDesktop: true
         virtualDesktop: desktops.currentDesktop
+    }
+    Instantiator { // the ones that cover the screen: maximized or full screen (videos, games)
+        id: covering
+        model: visibleWindows
+        delegate: QtObject {
+            required property var model
+            readonly property bool covers: model.IsMaximized === true || model.IsFullScreen === true
+        }
+        readonly property int covers: {
+            let n = 0;
+            for (let i = 0; i < count; i++) { const w = objectAt(i); if (w && w.covers) n++; }
+            return n;
+        }
     }
 
     Timer { interval: 3000; running: true; onTriggered: root.ready = true } // at startup the open windows are not known yet
@@ -146,11 +158,12 @@ PlasmoidItem {
                 anchors.topMargin: card.margins.top
                 anchors.bottomMargin: card.margins.bottom
                 source: root.current ? root.current.image : ""
-                sourceSize: Qt.size(1000, 1000) // does not keep huge images in memory
+                // Decoded at the size it is shown: less memory, no mipmaps needed
+                sourceSize: Qt.size(Math.ceil(area.width * Screen.devicePixelRatio), Math.ceil(area.height * Screen.devicePixelRatio))
                 fillMode: Image.PreserveAspectFit
                 asynchronous: true
                 retainWhileLoading: true // keeps the previous one until the new one is ready
-                mipmap: true
+                smooth: true
                 onStatusChanged: {
                     if (status === Image.Ready) root.failures = 0;
                     else if (status === Image.Error) root.fail();
@@ -166,14 +179,14 @@ PlasmoidItem {
             MouseArea {
                 anchors.fill: parent
                 Accessible.role: Accessible.Button
-                Accessible.name: i18n("Another comic")
+                Accessible.name: card.hasImage ? i18n("Enlarge comic") : i18n("Another comic")
                 // A single click waits a bit, in case a second one comes
                 onClicked: clickDelay.restart()
                 onDoubleClicked: {
                     clickDelay.stop();
                     if (root.current && /^https:\/\//.test(root.current.link)) Qt.openUrlExternally(root.current.link);
                 }
-                Timer { id: clickDelay; interval: 300; onTriggered: root.next() }
+                Timer { id: clickDelay; interval: 300; onTriggered: card.hasImage ? zoom.toggle() : root.next() }
             }
 
             // Next comic button: only on mouse hover
@@ -213,6 +226,52 @@ PlasmoidItem {
                     Accessible.name: i18n("Change comic")
                     onClicked: root.next()
                 }
+            }
+        }
+    }
+
+    // Enlarged view: a card in the middle of the screen, no title bar.
+    // Click on it, click outside or Esc closes it. The big image exists only while it is open.
+    PlasmaCore.Dialog {
+        id: zoom
+        location: PlasmaCore.Types.Floating
+        flags: Qt.WindowStaysOnTopHint
+        hideOnWindowDeactivate: true
+        backgroundHints: PlasmaCore.Types.StandardBackground
+
+        readonly property rect screen: Plasmoid.containment.screenGeometry
+        x: screen.x + Math.round((screen.width - width) / 2)
+        y: screen.y + Math.round((screen.height - height) / 2)
+
+        function toggle() { visible = !visible; }
+
+        mainItem: MouseArea {
+            id: zoomArea
+            readonly property real maxW: zoom.screen.width * 0.6
+            readonly property real maxH: zoom.screen.height * 0.75
+            readonly property real ratio: big.implicitHeight > 0 ? big.implicitWidth / big.implicitHeight : 1
+            width: Math.round(Math.min(maxW, maxH * ratio))
+            height: Math.round(width / ratio)
+            focus: true
+            Accessible.role: Accessible.Button
+            Accessible.name: i18n("Close")
+            onClicked: zoom.visible = false
+            Keys.onEscapePressed: zoom.visible = false
+
+            Image {
+                id: big
+                anchors.fill: parent
+                source: zoom.visible && root.current ? root.current.image : ""
+                // Decoded for the biggest size it can take on this screen
+                sourceSize: Qt.size(Math.ceil(zoomArea.maxW * Screen.devicePixelRatio), Math.ceil(zoomArea.maxH * Screen.devicePixelRatio))
+                fillMode: Image.PreserveAspectFit
+                asynchronous: true
+                smooth: true
+            }
+            PC.BusyIndicator {
+                anchors.centerIn: parent
+                running: big.status === Image.Loading
+                visible: running
             }
         }
     }
