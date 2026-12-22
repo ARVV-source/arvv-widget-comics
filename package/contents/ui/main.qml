@@ -3,6 +3,7 @@
 // A random comic panel from public Lemmy communities.
 import QtQuick
 import QtQuick.Layouts
+import Qt.labs.folderlistmodel
 import org.kde.kirigami as Kirigami
 import org.kde.ksvg as KSvg
 import org.kde.kwindowsystem
@@ -15,6 +16,7 @@ PlasmoidItem {
     id: root
 
     // ---- Settings ----
+    // A folder chosen in the settings wins: then only its images show and nothing is downloaded.
     readonly property string server: "https://lemmy.world"
     readonly property int minutes: 30
     // weight: how often it shows up. pages: of 50 posts each. sort: Lemmy sort order.
@@ -28,6 +30,19 @@ PlasmoidItem {
     // -----------------
 
     property var queues: ({})     // posts already fetched and not shown yet, per community
+    property var localQueue: []   // images of the folder not shown yet, shuffled
+
+    // Images in the folder chosen in the settings. New files show up by themselves.
+    readonly property string folder: Plasmoid.configuration.folder
+    readonly property bool useFolder: folder !== ""
+    FolderListModel {
+        id: localFiles
+        folder: root.useFolder ? (root.folder.startsWith("file:") ? root.folder : "file://" + root.folder) : ""
+        nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.gif", "*.JPG", "*.JPEG", "*.PNG", "*.WEBP"]
+        showDirs: false
+        onStatusChanged: if (status === FolderListModel.Ready) { root.localQueue = []; root.changedAt = 0; root.check(); }
+    }
+    onFolderChanged: { localQueue = []; current = null; changedAt = 0; check(); }
     property var current: null    // { title, image, link }
     property bool loading: false
     property int failures: 0
@@ -72,6 +87,20 @@ PlasmoidItem {
         if (isActive && Date.now() - changedAt > minutes * 60000) next();
     }
 
+    function nextLocal() {
+        const n = localFiles.count;
+        if (!n) { current = null; return; }
+        if (!localQueue.length) { // all shown: shuffle again
+            const l = [];
+            for (let i = 0; i < n; i++) l.push(i);
+            for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
+            localQueue = l;
+        }
+        const i = localQueue.pop();
+        const url = String(localFiles.get(i, "fileUrl"));
+        current = { title: String(localFiles.get(i, "fileBaseName")), image: url, link: url };
+    }
+
     function pick() {
         let n = Math.random() * sources.reduce((s, f) => s + f.weight, 0);
         for (const f of sources) if ((n -= f.weight) < 0) return f;
@@ -81,6 +110,7 @@ PlasmoidItem {
     function next() {
         if (loading) return;
         changedAt = Date.now();
+        if (useFolder) return nextLocal();
         const f = pick();
         const queue = queues[f.community] || [];
         if (queue.length) current = queue.pop();
@@ -172,7 +202,8 @@ PlasmoidItem {
             PC.Label {
                 anchors.centerIn: parent
                 visible: !card.hasImage
-                text: root.loading || image.status === Image.Loading ? i18n("Looking for a comic...") : i18n("No connection. Click to retry")
+                text: root.loading || image.status === Image.Loading ? i18n("Looking for a comic...")
+                    : root.useFolder ? i18n("No images in the folder. Click to look again") : i18n("No connection. Click to retry")
                 opacity: 0.6
             }
 
@@ -184,7 +215,7 @@ PlasmoidItem {
                 onClicked: clickDelay.restart()
                 onDoubleClicked: {
                     clickDelay.stop();
-                    if (root.current && /^https:\/\//.test(root.current.link)) Qt.openUrlExternally(root.current.link);
+                    if (root.current && /^(https|file):\/\//.test(root.current.link)) Qt.openUrlExternally(root.current.link);
                 }
                 Timer { id: clickDelay; interval: 300; onTriggered: card.hasImage ? zoom.toggle() : root.next() }
             }

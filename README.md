@@ -3,6 +3,7 @@
 A random comic panel every 30 minutes on the KDE Plasma 6 desktop.
 
 - **Click:** see it big, in the middle of the screen, to read the small text. Click it, click outside or press Esc to close.
+- **Your own folder:** right click → Configure → choose a folder. Then it shows only those images, at random, and downloads nothing. Images you add later show up by themselves. Clear the folder to go back to comics from the internet.
 - **Button that shows on hover:** another panel. **Double click:** open the original post in the browser.
 - The card takes the shape of each image.
 - **On hover:** the post title.

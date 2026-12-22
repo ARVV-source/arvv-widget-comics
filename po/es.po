@@ -29,3 +29,27 @@ msgstr "Agrandar cómic"
 
 msgid "Close"
 msgstr "Cerrar"
+
+msgid "No images in the folder. Click to look again"
+msgstr "No hay imágenes en la carpeta. Clic para volver a buscar"
+
+msgid "General"
+msgstr "General"
+
+msgid "Folder:"
+msgstr "Carpeta:"
+
+msgid "None: comics from the internet"
+msgstr "Ninguna: cómics de internet"
+
+msgid "Choose..."
+msgstr "Elegir..."
+
+msgid "Clear"
+msgstr "Quitar"
+
+msgid "With a folder, it shows its images at random and downloads nothing. Images you add later show up by themselves."
+msgstr "Con una carpeta, muestra sus imágenes al azar y no descarga nada. Las imágenes que agregues después aparecen solas."
+
+msgid "Folder with images"
+msgstr "Carpeta con imágenes"
