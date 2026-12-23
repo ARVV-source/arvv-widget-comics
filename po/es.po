@@ -1,8 +1,8 @@
-# Spanish translation of ARVV Comics Widget.
+# Spanish translation of Terreverte Comics Widget.
 # SPDX-License-Identifier: GPL-3.0-or-later
 msgid ""
 msgstr ""
-"Project-Id-Version: arvv-widget-comics\n"
+"Project-Id-Version: terreverte-widget-comics\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"

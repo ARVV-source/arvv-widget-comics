@@ -1,9 +1,9 @@
 {
     "KPackageStructure": "Plasma/Applet",
     "KPlugin": {
-        "Id": "arvv.widget.comics",
-        "Name": "ARVV Comics Widget",
-        "Name[es]": "ARVV Widget Comics",
+        "Id": "terreverte.widget.comics",
+        "Name": "Terreverte Comics Widget",
+        "Name[es]": "Terreverte Widget Comics",
         "Description": "A random comic panel every 30 minutes",
         "Description[es]": "Una viñeta al azar cada 30 minutos",
         "Icon": "folder-comic",

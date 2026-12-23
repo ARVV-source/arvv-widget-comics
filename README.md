@@ -1,4 +1,4 @@
-# ARVV Comics Widget
+# Terreverte Comics Widget
 
 A random comic panel every 30 minutes on the KDE Plasma 6 desktop.
 
